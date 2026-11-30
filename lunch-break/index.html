@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0a2033"><meta name="description" content="Long Caster Diner · Operation Lunch Break">
   <title>Operation Lunch Break · Long Caster Diner</title>
-  <link rel="icon" href="./assets/lunch/wolf-burger.webp"><link rel="stylesheet" href="./style.css?v=fit2">
+  <link rel="icon" href="./assets/lunch/wolf-burger.webp"><link rel="stylesheet" href="./style.css?v=hud3">
 </head>
 <body>
 <main id="app">
@@ -30,7 +30,6 @@
     <canvas id="model-debug" hidden></canvas><pre id="model-debug-info" hidden></pre>
     <div class="telemetry"><div>SCORE <b id="score">000000</b></div><div>TARGET <span>CORE +400</span></div></div>
     <div class="mission-name">LUNCH BREAK<small>MISSION 01</small></div>
-    <div class="heading" aria-hidden="true"><span>15</span><span>18</span><span>21</span></div>
     <div class="radio"><span>AWACS &nbsp;Long Caster</span><p>≪ <span id="radio-text" aria-live="polite"></span> ≫</p></div>
     <svg class="hud" viewBox="0 0 320 240" aria-hidden="true">
       <defs><clipPath id="ladder-clip"><rect x="42" y="21" width="236" height="198"/></clipPath><pattern id="ticks" width="10" height="24" patternUnits="userSpaceOnUse"><path d="M0 1H9 M4 13H9"/></pattern></defs>
@@ -42,11 +41,13 @@
     <canvas id="effects" aria-hidden="true"></canvas>
     <div id="feedback" role="status"></div>
     <div id="tracking-hint"></div>
-    <div class="radar" aria-hidden="true"><svg viewBox="0 0 80 80"><path d="M9 10H71L40 69Z"/><circle cx="40" cy="43" r="23"/><path class="plane" d="m40 59 4 9-4-2-4 2z"/><path id="blip" d="m0 -4 4 2v4l-4 2-4-2v-4z"/></svg></div>
     <button id="open-settings" class="utility" aria-label="任务设置">☰</button>
     <div class="sauce-control"><div class="equipment"><small>KETCHUP</small><b><span id="ml">80</span> mL</b>
-      <svg viewBox="0 0 30 57" aria-hidden="true"><path d="M13 1h3l2 11h3v6h-1v3l8 7v24l-3 3H4l-3-3V28l8-7v-3H8v-6h3z"/><path d="M8 16h13 M3 31l5-5 m18 5-5-5 M5 49h19"/></svg></div>
-      <button id="squeeze" aria-label="长按喷射">SQUEEZE</button></div>
+      <svg viewBox="0 0 30 57" aria-hidden="true"><path d="M13 1h3l2 11h3v6h-1v3l8 7v24l-3 3H4l-3-3V28l8-7v-3H8v-6h3z"/><path d="M8 16h13 M26 31l-5-5 M5 49h19"/></svg></div>
+      <button id="squeeze" aria-label="长按喷射">
+        <svg viewBox="0 0 120 46" preserveAspectRatio="none" aria-hidden="true"><path d="M.5 .5H111.5L119.5 8.5V45.5H.5Z" vector-effect="non-scaling-stroke"/></svg>
+        SQUEEZE
+      </button></div>
     <div id="video-controls" hidden><span id="video-time"></span><button id="video-play">播放</button><button id="video-replay">重播</button></div>
     <div id="round-end" hidden><button id="again" class="hud-button">再来一份</button><button id="round-brief" class="hud-button">BRIEF</button></div>
   </section>
@@ -64,4 +65,4 @@
   </dialog>
   <div id="orientation-prompt" class="permission-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="orientation-title"><div><h2 id="orientation-title">让 HUD 跟着手机倾斜</h2><p>摄像头已开启。开启姿态感应后，刻度会随手机左右倾斜、抬起和放低而变化。</p><button id="orientation-allow">开启姿态感应</button><button id="orientation-skip">暂时跳过，使用静态 HUD</button></div></div>
   <input id="video-file" type="file" accept="video/*" hidden>
-</main><script type="module" src="./app.js?v=fit2"></script></body></html>
+</main><script type="module" src="./app.js?v=hud3"></script></body></html>

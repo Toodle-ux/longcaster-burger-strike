@@ -5,7 +5,7 @@ import {attitude, smoothAngle} from './attitude.mjs';
 export function chooseDriver(source, enabled, age) {
   return source==='camera' && enabled && age>=0 && age<1500 ? 'sensor' : 'static';
 }
-export function setupOrientation({button,status,rollGroup,pitchGroup,reduced,getSource,prompt,allow,skip,onHeading=()=>{}}) {
+export function setupOrientation({button,status,rollGroup,pitchGroup,reduced,getSource,prompt,allow,skip}) {
   for(let angle=-90;angle<=90;angle+=5) {
     const y=-angle*12,g=document.createElementNS('http://www.w3.org/2000/svg','g');
     const end=y+(angle>0?4:-4);
@@ -14,7 +14,7 @@ export function setupOrientation({button,status,rollGroup,pitchGroup,reduced,get
     pitchGroup.append(g);
   }
   let source='demo',enabled=false,pending=false,generation=0,listening=false,disposed=false;
-  let sensor=null,sensorTime=-Infinity,lastDevice=null,reason='',frame,timer,lastDraw=0,heading=null;
+  let sensor=null,sensorTime=-Infinity,lastDevice=null,reason='',frame,timer,lastDraw=0;
   let target={roll:0,pitch:0},current={...target};
   const screenAngle=()=>screen.orientation?.angle??window.orientation??0;
   function draw(value) {
@@ -39,8 +39,6 @@ export function setupOrientation({button,status,rollGroup,pitchGroup,reduced,get
     const value=attitude(event.beta,event.gamma,screenAngle());
     if(!value)return;
     lastDevice={beta:event.beta,gamma:event.gamma};sensor=value;sensorTime=performance.now();
-    heading=Number.isFinite(event.webkitCompassHeading)?event.webkitCompassHeading:
-      event.absolute&&Number.isFinite(event.alpha)?360-event.alpha:null;
   }
   function screenChanged() {if(lastDevice)sensor=attitude(lastDevice.beta,lastDevice.gamma,screenAngle());}
   function listen(yes) {
@@ -65,7 +63,6 @@ export function setupOrientation({button,status,rollGroup,pitchGroup,reduced,get
       target={roll:0,pitch:0};
       status.textContent=source==='video'?t('录像模式 · 静态 HUD'):pending?t('等待姿态权限'):[reason?t(reason):enabled&&source==='camera'?t('等待传感器数据'):'',t('静态 HUD')].filter(Boolean).join(' · ');
     }
-    onHeading(source==='camera'&&enabled&&performance.now()-sensorTime<1500&&heading!==null?(heading+screenAngle()+360)%360:null);
     timer=setTimeout(sample,100);
   }
   async function enable() {

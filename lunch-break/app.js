@@ -1,7 +1,7 @@
 import {t,setupLanguages} from './i18n.mjs?v=lunch1';
 import {setupRecognition,sourcePoint,RUNTIME_RELEASE} from './recognition.mjs?v=158';
 import './ar/core-display-game.js?v=158';
-import {setupOrientation} from './orientation.mjs?v=lunch1';
+import {setupOrientation} from './orientation.mjs?v=hud3';
 import {setupLocalVideo} from './local-video.mjs?v=lunch1';
 import {createModelDebug} from './model-debug.mjs?v=158';
 import {Mission,DROP_INTERVAL_MS} from './engine.mjs?v=lunch1';
@@ -80,8 +80,6 @@ function hud(view,now){
   target.classList.toggle('done',game.finished);target.classList.toggle('lost',!inside(visiblePoint));
   target.style.setProperty('--tracking-opacity',view.type==='demo'?(demoState==='unknown'?'.45':'1'):String(view.displayOpacity));
   if(inside(visiblePoint)){target.style.left=visiblePoint.x+'px';target.style.top=visiblePoint.y+'px';}
-  const blip=$('blip');blip.style.visibility=inside(visiblePoint)&&!game.score?'visible':'hidden';
-  if(visiblePoint)blip.setAttribute('transform','translate('+Math.max(4,Math.min(76,40+(visiblePoint.x/field.clientWidth-.5)*80))+' '+Math.max(4,Math.min(76,32+(visiblePoint.y/field.clientHeight-.515)*80))+')');
   if(locked&&!lastLock)audio.lock();lastLock=locked;
   const message=stateMessage(view,aim);
   if(now>=radioUntil)showRadio(message);
@@ -193,7 +191,7 @@ function showScreen(id){
   window.scrollTo(0,0);
 }
 function enter(){
-  if(!orientation)orientation=setupOrientation({button:$('orientation-toggle'),status:$('orientation-status'),rollGroup:$('attitude-roll'),pitchGroup:$('attitude-pitch'),reduced,getSource:source,prompt:$('orientation-prompt'),allow:$('orientation-allow'),skip:$('orientation-skip'),onHeading:showHeading});
+  if(!orientation)orientation=setupOrientation({button:$('orientation-toggle'),status:$('orientation-status'),rollGroup:$('attitude-roll'),pitchGroup:$('attitude-pitch'),reduced,getSource:source,prompt:$('orientation-prompt'),allow:$('orientation-allow'),skip:$('orientation-skip')});
   else orientation.resume();
   if(!recognition)recognition=setupRecognition({getSource:source,onResult:view=>{if(active)renderDiagnostics(view.diagnostics);}});
   else recognition.resume();
@@ -261,11 +259,6 @@ $('export-diagnostics').onclick=()=>{
 };
 $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{showRadio('此浏览器不支持网页全屏，横过手机即可体验。',2500);}};
 document.addEventListener('fullscreenchange',()=>showText($('fullscreen'),t(document.fullscreenElement?'退出全屏':'全屏')));
-function showHeading(degrees){
-  const labels=document.querySelectorAll('.heading span');
-  const value=source().type==='demo'?180:degrees;
-  for(let i=0;i<labels.length;i++)showText(labels[i],Number.isFinite(value)?String(Math.round((value+(i-1)*30+360)%360/10)%36).padStart(2,'0'):'–');
-}
 setupLanguages(()=>{
   updateSource();renderAudio();orientation?.refreshLabels();videoPlayer.refreshLabels();showText($('camera-error'),t(cameraError));
   showText($('radio-text'),t(radioKey));showText($('fullscreen'),t(document.fullscreenElement?'退出全屏':'全屏'));
