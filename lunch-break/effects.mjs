@@ -29,12 +29,17 @@ export function createEffects(canvas, reduced, corePosition) {
           ctx.beginPath(); ctx.moveTo(x+7,y+8); ctx.lineTo(x,y); ctx.stroke();
         }
       } else if (item.type === 'splash') {
-        const size = Math.min(w,h)*.32;
+        const size = Math.min(w,h)*.43;
         ctx.globalAlpha = Math.min(1,(1-p)*4);
-        ctx.translate(item.right ? w-size*.13 : size*.09, h*(.16+item.offset)+(reduced?0:p*14));
+        ctx.translate(item.right ? w-size*.30 : size*.30, h*(.23+item.offset)+(reduced?0:p*14));
         ctx.rotate(item.right ? -.22 : .45);
-        if (splash.complete && splash.naturalWidth) ctx.drawImage(splash,-size/2,-size/2,size,size);
         ctx.fillStyle = '#de3b1a';
+        if (splash.complete && splash.naturalWidth) {
+          ctx.drawImage(splash,-size/2,-size/2,size,size);
+        } else {
+          ctx.beginPath();ctx.ellipse(0,0,size*.36,size*.24,-.18,0,Math.PI*2);ctx.fill();
+          ctx.beginPath();ctx.ellipse(size*.08,size*.20,size*.065,size*.24,0,0,Math.PI*2);ctx.fill();
+        }
         for (const [dx,dy,r] of [[-.46,.35,.033],[-.26,.55,.022],[.37,.38,.024]]) {
           ctx.beginPath();ctx.ellipse(size*dx,size*dy,size*r,size*r*1.5,.3,0,Math.PI*2);ctx.fill();
         }
@@ -59,10 +64,10 @@ export function createEffects(canvas, reduced, corePosition) {
     launch(){add({type:'flight',life:TRAVEL_MS});},
     impact(outcome){
       if (outcome === 'hit' || outcome === 'served') add({type:'hit',life:outcome==='served'?1800:650,offset:(impacts++%3-1)*4});
-      if (outcome === 'miss' || outcome === 'warn') {
+      if (outcome === 'miss') {
         // A held stream makes one readable splash before the next mark appears.
-        if (items.some(item=>item.type==='splash' && performance.now()-item.start<550)) return;
-        add({type:'splash',life:1800,right:impacts%2===0,offset:(impacts++%3)*.075});
+        if (items.some(item=>item.type==='splash' && performance.now()-item.start<900)) return;
+        add({type:'splash',life:2400,right:impacts%2===0,offset:(impacts++%3)*.075});
       }
     }
   };

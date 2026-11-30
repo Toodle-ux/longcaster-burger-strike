@@ -28,6 +28,7 @@
     <video id="camera" muted autoplay playsinline></video><video id="local-video" muted playsinline></video>
     <div id="demo-area" tabindex="0" aria-label="拖动桌面调整准星"><img id="demo-photo" src="./assets/lunch/demo-table.webp" draggable="false" alt=""></div><div class="vignette"></div>
     <canvas id="model-debug" hidden></canvas><pre id="model-debug-info" hidden></pre>
+    <canvas id="effects" aria-hidden="true"></canvas>
     <div class="telemetry"><div>SCORE <b id="score">000000</b></div><div>TARGET <span>CORE +400</span></div></div>
     <div class="mission-name">LUNCH BREAK<small>MISSION 01</small></div>
     <div class="radio"><span>AWACS &nbsp;Long Caster</span><p>≪ <span id="radio-text" aria-live="polite"></span> ≫</p></div>
@@ -38,7 +39,6 @@
       <path class="sight" d="M140 120h10l5 4 4-4h2l4 4 5-4h10"/>
     </svg>
     <div class="target" id="target" aria-label="肉饼核心"><svg viewBox="0 0 50 48"><path class="shell" d="M2 24 13 4H37L48 24 37 44H13Z"/><path class="diamond" d="m25 12 12 12-12 12-12-12z"/><circle cx="25" cy="24" r="1.5"/></svg><b>CORE</b></div>
-    <canvas id="effects" aria-hidden="true"></canvas>
     <div id="feedback" role="status"></div>
     <div id="tracking-hint"></div>
     <button id="open-settings" class="utility" aria-label="任务设置">☰</button>
@@ -65,4 +65,4 @@
   </dialog>
   <div id="orientation-prompt" class="permission-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="orientation-title"><div><h2 id="orientation-title">让 HUD 跟着手机倾斜</h2><p>摄像头已开启。开启姿态感应后，刻度会随手机左右倾斜、抬起和放低而变化。</p><button id="orientation-allow">开启姿态感应</button><button id="orientation-skip">暂时跳过，使用静态 HUD</button></div></div>
   <input id="video-file" type="file" accept="video/*" hidden>
-</main><script type="module" src="./app.js?v=hud3"></script></body></html>
+</main><script type="module" src="./app.js?v=splash4"></script></body></html>

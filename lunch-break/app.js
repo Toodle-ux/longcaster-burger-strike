@@ -4,8 +4,8 @@ import './ar/core-display-game.js?v=158';
 import {setupOrientation} from './orientation.mjs?v=hud3';
 import {setupLocalVideo} from './local-video.mjs?v=lunch1';
 import {createModelDebug} from './model-debug.mjs?v=158';
-import {Mission,DROP_INTERVAL_MS} from './engine.mjs?v=lunch1';
-import {createEffects,TRAVEL_MS} from './effects.mjs?v=lunch1';
+import {Mission,DROP_INTERVAL_MS} from './engine.mjs?v=splash4';
+import {createEffects,TRAVEL_MS} from './effects.mjs?v=splash4';
 import {createAudio} from './audio.mjs?v=lunch1';
 
 const $=id=>document.getElementById(id);
@@ -68,6 +68,12 @@ function stateMessage(view,aim){
   }
   return aim==='hit'?'夹层已露出。可以加酱。':'把准星移到 CORE 上。';
 }
+function squeezeAim(){
+  const view=recognition.current();
+  if(view.type!=='demo' && (!view.diagnostics.live || view.failed || view.video.readyState<2))return 'unavailable';
+  return aimAt(view);
+}
+const spillLine='喂，别把番茄酱挤得到处都是。';
 function showRadio(key,ms=0){radioKey=key;radioUntil=ms?performance.now()+ms:0;showText($('radio-text'),t(key));}
 function flash(key=''){
   clearTimeout(flashTimer);flashKey=key;showText($('feedback'),key);
@@ -127,22 +133,21 @@ function cancelDrops(){
 }
 function dispense(){
   if(!active||document.hidden||$('settings').open||!$('orientation-prompt').hidden){stopHold();return;}
-  const drop=game.dispense(aimAt(recognition.current()));
+  const drop=game.dispense(squeezeAim());
   if(!drop){stopHold();return;}
   effects.launch();audio.squeeze();renderAmounts();
   if(!game.ml)stopHold();
   const timer=setTimeout(()=>{
     arrivals.delete(timer);
-    const result=game.land(drop,aimAt(recognition.current()));
+    const result=game.land(drop,squeezeAim());
     if(!result)return;
     effects.impact(result);
     if(result==='served'){
       stopHold();flash('COMPLETE  +400');showRadio('出餐完成。',1000);audio.served();
-    }else if(result==='miss'||result==='warn'){
-      flash('MISSED');if(result==='warn')showRadio('喂，别把番茄酱挤得到处都是。',2200);
-    }else if(result==='unknown'){flash();showRadio(stateMessage(recognition.current(),'unknown'),350);}
-    else if(flashKey==='MISSED')flash();
-    if(game.finished&&!game.score){flash('EMPTY');showRadio('番茄酱用完了。');}
+    }else if(result==='miss'){
+      flash('MISSED');showRadio(spillLine,2800);
+    }else if(flashKey==='MISSED')flash();
+    if(game.finished&&!game.score)flash('EMPTY');
     renderAmounts();
   },TRAVEL_MS);arrivals.add(timer);
 }
