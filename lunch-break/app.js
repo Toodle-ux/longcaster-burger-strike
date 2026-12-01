@@ -1,9 +1,7 @@
 import {t,setupLanguages} from './i18n.mjs?v=lunch1';
-import {setupRecognition,sourcePoint,RUNTIME_RELEASE} from './recognition.mjs?v=158';
-import './ar/core-display-game.js?v=158';
+import {setupRecognition,sourcePoint,RUNTIME_RELEASE,createModelDebug} from '../game-runtime.mjs';
 import {setupOrientation} from './orientation.mjs?v=hud3';
 import {setupLocalVideo} from './local-video.mjs?v=lunch1';
-import {createModelDebug} from './model-debug.mjs?v=158';
 import {Mission,DROP_INTERVAL_MS} from './engine.mjs?v=splash4';
 import {createEffects,TRAVEL_MS} from './effects.mjs?v=splash4';
 import {createAudio} from './audio.mjs?v=lunch1';
