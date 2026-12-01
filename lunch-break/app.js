@@ -1,9 +1,9 @@
-import {t,setupLanguages} from './i18n.mjs?v=lunch1';
+import {t,setupLanguages} from './i18n.mjs?v=lock1';
 import {setupRecognition,sourcePoint,RUNTIME_RELEASE,createModelDebug} from '../game-runtime.mjs';
-import {setupOrientation} from './orientation.mjs?v=hud3';
-import {setupLocalVideo} from './local-video.mjs?v=lunch1';
+import {setupOrientation} from './orientation.mjs?v=lock1';
+import {setupLocalVideo} from './local-video.mjs?v=lock1';
 import {Mission,DROP_INTERVAL_MS} from './engine.mjs?v=splash4';
-import {createEffects,TRAVEL_MS} from './effects.mjs?v=splash4';
+import {createEffects,TRAVEL_MS} from './effects.mjs?v=lock1';
 import {createAudio} from './audio.mjs?v=lunch1';
 
 const $=id=>document.getElementById(id);
@@ -37,20 +37,14 @@ function positionDemo(){
   photo.style.width=1250*z+'px';photo.style.height=1045*z+'px';
   photo.style.left=a.x-u*1250*z+'px';photo.style.top=a.y-v*1045*z+'px';
 }
-function aimAt(view){
-  const p=sight();
-  if(view.type==='demo'){
-    if(demoState==='unknown')return 'unknown';
-    return demoState==='exposed'&&Math.hypot(demoOffset.x,demoOffset.y)<=21?'hit':'miss';
-  }
-  if(view.state==='unknown')return 'unknown';
-  if(view.state==='blocked')return 'miss';
-  const region=view.result?.attackRegion,center=projected(view.result?.coreCenter,view);
-  if(!region||!center||view.displayStatus!=='measured')return 'unknown';
-  const edge=projected({x:view.result.coreCenter.x+region.radiusX,y:view.result.coreCenter.y+region.radiusY},view);
-  const rx=edge.x-center.x,ry=edge.y-center.y;
-  if(!(rx>0&&ry>0))return 'unknown';
-  return ((p.x-center.x)/rx)**2+((p.y-center.y)/ry)**2<=1?'hit':'miss';
+function coreLock(view){
+  const state=view.type==='demo'?demoState:view.state;
+  if(state==='blocked')return 'miss';
+  if(state!=='exposed')return 'unknown';
+  if(view.type==='demo')return 'hit';
+  const region=view.result?.attackRegion;
+  if(view.displayStatus!=='measured'||!(region?.radiusX>0&&region.radiusY>0))return 'unknown';
+  return inside(projected(view.result.coreCenter,view))?'hit':'unknown';
 }
 function stateMessage(view,aim){
   if(game.score)return '出餐完成。';
@@ -64,12 +58,12 @@ function stateMessage(view,aim){
     if(view.diagnostics?.live&&!view.diagnostics.resultExpired&&view.result?.visual?.targetFound)return '汉堡已定位 · 核心待确认';
     return '寻找汉堡 · 请保持完整入镜';
   }
-  return aim==='hit'?'夹层已露出。可以加酱。':'把准星移到 CORE 上。';
+  return '核心已锁定，长按喷酱。';
 }
 function squeezeAim(){
   const view=recognition.current();
   if(view.type!=='demo' && (!view.diagnostics.live || view.failed || view.video.readyState<2))return 'unavailable';
-  return aimAt(view);
+  return coreLock(view);
 }
 const spillLine='喂，别把番茄酱挤得到处都是。';
 function showRadio(key,ms=0){radioKey=key;radioUntil=ms?performance.now()+ms:0;showText($('radio-text'),t(key));}
@@ -79,7 +73,7 @@ function flash(key=''){
   if(key==='MISSED')flashTimer=setTimeout(()=>flash(),650);
 }
 function hud(view,now){
-  const aim=aimAt(view),state=view.type==='demo'?demoState:view.state,locked=aim==='hit'&&!game.finished;
+  const aim=coreLock(view),state=view.type==='demo'?demoState:view.state,locked=aim==='hit'&&!game.finished;
   target.classList.toggle('lock',locked);target.classList.toggle('blocked',state==='blocked');target.classList.toggle('uncertain',state==='unknown');
   target.classList.toggle('done',game.finished);target.classList.toggle('lost',!inside(visiblePoint));
   target.style.setProperty('--tracking-opacity',view.type==='demo'?(demoState==='unknown'?'.45':'1'):String(view.displayOpacity));
@@ -88,7 +82,7 @@ function hud(view,now){
   const message=stateMessage(view,aim);
   if(now>=radioUntil)showRadio(message);
   showText($('recognition-status'),t(message));
-  showText($('tracking-hint'),view.type==='demo'&&!game.finished?t('演示 · 拖动桌面调整瞄准'): '');
+  showText($('tracking-hint'),view.type==='demo'&&!game.finished?t('演示 · 拖动桌面移动汉堡'): '');
 }
 function renderAmounts(){
   showText($('ml'),String(game.ml));showText($('score'),String(game.score).padStart(6,'0'));
@@ -133,7 +127,7 @@ function dispense(){
   if(!active||document.hidden||$('settings').open||!$('orientation-prompt').hidden){stopHold();return;}
   const drop=game.dispense(squeezeAim());
   if(!drop){stopHold();return;}
-  effects.launch();audio.squeeze();renderAmounts();
+  effects.launch(drop.aim==='hit');audio.squeeze();renderAmounts();
   if(!game.ml)stopHold();
   const timer=setTimeout(()=>{
     arrivals.delete(timer);

@@ -1,4 +1,4 @@
-import {t} from './i18n.mjs?v=lunch1';
+import {t} from './i18n.mjs?v=lock1';
 import {attitude, smoothAngle} from './attitude.mjs';
 
 // Recordings cannot use the viewing phone's attitude.

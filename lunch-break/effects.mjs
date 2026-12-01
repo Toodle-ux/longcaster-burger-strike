@@ -24,9 +24,13 @@ export function createEffects(canvas, reduced, corePosition) {
       ctx.save();
       if (item.type === 'flight') {
         if (!reduced) {
-          const x = (.8-.3*p)*w, y = (.85-.335*p)*h;
+          if (item.guided) item.target = corePosition() ?? item.target;
+          const end = item.target ?? {x:w*.5, y:h*.515};
+          const dx = end.x-w*.8, dy = end.y-h*.85;
+          const x = w*.8+p*dx, y = h*.85+p*dy;
+          const length = Math.hypot(dx,dy) || 1;
           ctx.strokeStyle = '#f04a20'; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(x+7,y+8); ctx.lineTo(x,y); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x-10*dx/length,y-10*dy/length); ctx.lineTo(x,y); ctx.stroke();
         }
       } else if (item.type === 'splash') {
         const size = Math.min(w,h)*.43;
@@ -61,7 +65,7 @@ export function createEffects(canvas, reduced, corePosition) {
   }
   return {
     clear,
-    launch(){add({type:'flight',life:TRAVEL_MS});},
+    launch(guided){add({type:'flight',life:TRAVEL_MS,guided,target:guided?corePosition():null});},
     impact(outcome){
       if (outcome === 'hit' || outcome === 'served') add({type:'hit',life:outcome==='served'?1800:650,offset:(impacts++%3-1)*4});
       if (outcome === 'miss') {

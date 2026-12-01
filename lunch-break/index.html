@@ -17,7 +17,7 @@
     <header class="mast"><button id="home" class="brand" aria-label="返回行动页">LONG CASTER DINER</button><span>MISSION 01</span></header>
     <div class="brief-head"><h2 id="brief-title" tabindex="-1">BRIEFING</h2><p>OPERATION / LUNCH BREAK</p></div>
     <div class="map-frame"><img class="map" src="./assets/lunch/briefing-tray.webp" alt="餐盘战术图，红色夹层为 CORE 目标"></div>
-    <div class="orders"><span class="kicker">MISSION OBJECTIVE</span><div class="objective"><h3>从侧面接近，给夹层加酱。</h3><p>对准露出的 CORE，长按喷射。</p></div>
+    <div class="orders"><span class="kicker">MISSION OBJECTIVE</span><div class="objective"><h3>从侧面接近，给夹层加酱。</h3><p>CORE 露出后会自动锁定。长按喷射，连续命中四滴得 400 分。</p></div>
       <dl><div><dt>装备</dt><dd>KETCHUP</dd></div><div><dt>携带量</dt><dd>80 mL</dd></div></dl>
       <button class="primary" id="start">SORTIE</button>
       <div class="brief-links"><button class="text-button" id="demo">进入无相机演示</button><button class="text-button" id="more-options" aria-haspopup="dialog" aria-controls="brief-options">更多选项</button></div>
@@ -26,7 +26,7 @@
   </section>
   <section id="mission" class="mission" hidden aria-label="加酱任务">
     <video id="camera" muted autoplay playsinline></video><video id="local-video" muted playsinline></video>
-    <div id="demo-area" tabindex="0" aria-label="拖动桌面调整准星"><img id="demo-photo" src="./assets/lunch/demo-table.webp" draggable="false" alt=""></div><div class="vignette"></div>
+    <div id="demo-area" tabindex="0" aria-label="拖动桌面移动汉堡"><img id="demo-photo" src="./assets/lunch/demo-table.webp" draggable="false" alt=""></div><div class="vignette"></div>
     <canvas id="model-debug" hidden></canvas><pre id="model-debug-info" hidden></pre>
     <canvas id="effects" aria-hidden="true"></canvas>
     <div class="telemetry"><div>SCORE <b id="score">000000</b></div><div>TARGET <span>CORE +400</span></div></div>
@@ -65,4 +65,4 @@
   </dialog>
   <div id="orientation-prompt" class="permission-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="orientation-title"><div><h2 id="orientation-title">让 HUD 跟着手机倾斜</h2><p>摄像头已开启。开启姿态感应后，刻度会随手机左右倾斜、抬起和放低而变化。</p><button id="orientation-allow">开启姿态感应</button><button id="orientation-skip">暂时跳过，使用静态 HUD</button></div></div>
   <input id="video-file" type="file" accept="video/*" hidden>
-</main><script type="module" src="./app.js?v=splash4-shared1"></script></body></html>
+</main><script type="module" src="./app.js?v=lock1"></script></body></html>
