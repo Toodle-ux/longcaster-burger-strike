@@ -2,93 +2,67 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#071626"><meta name="description" content="Longcaster 汉堡核心攻击体验原型。开启摄像头，测试桌面汉堡识别、姿态 HUD 与导弹发射。">
-  <title>BURGER STRIKE · Longcaster</title><link rel="stylesheet" href="./style.css?v=198">
+  <meta name="theme-color" content="#0a2033"><meta name="description" content="Long Caster Diner · Operation Lunch Break">
+  <title>Operation Lunch Break · Long Caster Diner</title>
+  <link rel="icon" href="./play/assets/lunch/wolf-burger.webp"><link rel="stylesheet" href="./play/style.css?v=hud3">
 </head>
 <body>
-<main id="app" class="briefing">
-  <video id="camera" autoplay muted playsinline aria-label="后置摄像头画面"></video>
-  <video id="local-video" muted playsinline preload="metadata" aria-label="本地测试视频"></video>
-  <input id="video-file" type="file" accept="video/*" hidden>
-  <div class="terrain" aria-hidden="true"><div class="grid"></div><div class="horizon"></div></div>
-  <div class="scanlines" aria-hidden="true"></div>
-  <section id="title-screen" class="title-screen" aria-labelledby="title">
-    <div class="title-language"><select class="language-select" aria-label="Language"><option value="auto">自动（浏览器语言）</option><option value="zh">中文</option><option value="ja">日本語</option><option value="en">English</option></select></div><div class="title-rule"></div><div class="title-copy"><p>MISSION 01</p><h1 id="title">BURGER STRIKE</h1><span>OPERATION LUNCH BREAK</span></div>
-    <button id="show-brief" class="blue-button">进入任务简报 <span>›</span></button>
-    <small class="title-foot">LONGCASTER / FAN-MADE AR EXPERIMENT</small>
+<main id="app">
+  <section class="operation" id="operation" aria-labelledby="title">
+    <header class="mast"><span class="brand">LONG CASTER DINER</span><label><select class="language-select" aria-label="Language"><option value="auto">AUTO</option><option value="zh">简中</option><option value="ja">日本語</option><option value="en">EN</option></select></label></header>
+    <div class="hero"><img src="./play/assets/lunch/wolf-burger.webp" alt="" class="logo"><div class="mission-number">MISSION 01</div><p>OPERATION</p><h1 id="title">LUNCH BREAK</h1></div>
+    <footer class="op-foot"><button class="primary" id="brief-button">BRIEF</button><small>非官方同人制作</small></footer>
   </section>
-  <section id="brief" hidden aria-labelledby="brief-title">
-    <div class="brief-heading"><span>MISSION 01 / BRIEFING</span><select class="language-select" aria-label="Language"><option value="auto">自动（浏览器语言）</option><option value="zh">中文</option><option value="ja">日本語</option><option value="en">English</option></select><button id="sound" class="icon-button" aria-pressed="false">声音关闭 · 点此开启</button></div>
-    <p class="audio-note"><span id="brief-audio-status" role="status">声音已关闭，可点击开启。</span><br><span>原作英语语音与音效；字幕随界面语言切换。</span></p>
-    <h2 id="brief-title">OPERATION LUNCH BREAK</h2>
-    <div class="brief-layout">
-      <div class="tactical-map" role="img" aria-label="汉堡线框示意图，红色肉饼为敌方核心，青色箭头为友军，绿色箭头标注 Trigger">
-        <svg viewBox="0 0 600 400"><defs><pattern id="map-grid" width="35" height="25" patternUnits="userSpaceOnUse"><path d="M35 0H0V25" fill="none" stroke="#387ca0" stroke-width=".5"/></pattern></defs>
-          <path d="M70 100H530L600 370H0Z" fill="url(#map-grid)" opacity=".5"/>
-          <g fill="none" stroke="#71c9ef" stroke-width="1.3">
-            <ellipse cx="300" cy="273" rx="133" ry="33"/><path d="M167 273v17c0 44 266 44 266 0v-17"/>
-            <ellipse cx="300" cy="242" rx="140" ry="34"/><path d="M161 242v18c0 43 278 43 278 0v-18"/>
-            <path d="M165 198C165 64 435 64 435 198C435 246 165 246 165 198Z"/><ellipse cx="300" cy="198" rx="135" ry="35"/>
-            <path d="M300 98c-83 0-91 133 0 135 91-2 83-135 0-135ZM190 147c55 25 165 25 220 0M170 178c70 35 190 35 260 0" opacity=".6"/>
-          </g>
-          <g fill="#f75b5920" stroke="#ff7773" stroke-width="1.7"><ellipse cx="300" cy="229" rx="133" ry="29"/><path d="M167 229v15c0 39 266 39 266 0v-15"/></g>
-          <g fill="none" stroke="#ff7773"><path d="M392 228 468 173h70"/><path d="m297 214 12 12-12 12-12-12Z"/></g><text x="466" y="163" fill="#ff8883">CORE +400</text>
-          <g fill="none" stroke="#74cbef" stroke-width="2"><path d="m112 302 7 24-7-6-7 6Z M153 331l7 24-7-6-7 6Z"/></g>
-          <path d="m221 324 9 29-9-8-9 8Z" fill="#a0ffae30" stroke="#a0ffae" stroke-width="2"/><text x="242" y="347" fill="#a0ffae">TRIGGER</text>
-          <text x="34" y="60" fill="#77b9da">TACTICAL OVERVIEW</text><text x="387" y="372" fill="#77b9da">SCHEMATIC / NOT TO SCALE</text>
-        </svg><div class="map-legend"><span class="enemy">◇ CORE</span><span>△ ALLIES</span><span class="ally">△ TRIGGER</span></div>
-      </div>
-      <div class="brief-copy"><p class="brief-kicker">MISSION OBJECTIVE</p><h3>找到角度，击破核心。</h3><p class="brief-description">面包遮挡时无法命中。<br>从侧面接近，让肉饼核心露出。</p><div class="brief-meta"><span>TARGET <b>CORE +400</b></span><span>AIRCRAFT <b>Su-57</b></span><span>WEAPON <b>MSL × 08</b></span></div>
-        <button id="start" class="blue-button">开始任务 <span>›</span></button><button id="choose-video" class="text-button">选择视频开始 →</button><button id="demo" class="text-button">不启用摄像头，进入演示 →</button>
-        <p class="privacy">实验识别：请将第四款汉堡放在桌上，保持完整入镜。<br>先不加手指、托盒或其他遮挡物。<br>摄像头和所选视频仅在本机使用，不上传。视频静音播放。</p><p id="camera-error" role="status"></p>
-      </div>
+  <section id="brief" class="brief screen" hidden aria-labelledby="brief-title">
+    <header class="mast"><button id="home" class="brand" aria-label="返回行动页">LONG CASTER DINER</button><span>MISSION 01</span></header>
+    <div class="brief-head"><h2 id="brief-title" tabindex="-1">BRIEFING</h2><p>OPERATION / LUNCH BREAK</p></div>
+    <div class="map-frame"><img class="map" src="./play/assets/lunch/briefing-tray.webp" alt="餐盘战术图，红色夹层为 CORE 目标"></div>
+    <div class="orders"><span class="kicker">MISSION OBJECTIVE</span><div class="objective"><h3>从侧面接近，给夹层加酱。</h3><p>CORE 露出后会自动锁定。长按喷射，连续命中四滴得 400 分。</p></div>
+      <dl><div><dt>装备</dt><dd>KETCHUP</dd></div><div><dt>携带量</dt><dd>80 mL</dd></div></dl>
+      <button class="primary" id="start">SORTIE</button>
+      <div class="brief-links"><button class="text-button" id="demo">进入无相机演示</button><button class="text-button" id="more-options" aria-haspopup="dialog" aria-controls="brief-options">更多选项</button></div>
     </div>
+    <p id="camera-error" role="status"></p>
   </section>
-  <section id="mission" hidden aria-label="模拟攻击任务">
-    <canvas id="model-debug" hidden aria-hidden="true"></canvas><pre id="model-debug-info" hidden></pre>
-    <div class="telemetry"><div>SCORE <span id="score">000000</span></div><div>TARGET CORE <span>+400</span></div></div>
-    <div class="radio"><span>AWACS Longcaster</span><p><b>≪</b> <span id="radio-text">目标已确认。准备好就开火。</span> <b>≫</b></p></div>
-    <span class="prototype-label">TABLETOP TEST / 158</span><button id="mission-audio-toggle" class="audio-toggle" aria-pressed="false">声音关闭 · 点此开启</button>
-    <svg class="flight-hud" viewBox="0 0 320 300" aria-label="手机姿态刻度">
-      <defs><filter id="hud-green" x="-10%" y="-10%" width="120%" height="120%"><feFlood flood-color="#9df5a4"/><feComposite in2="SourceAlpha" operator="in"/></filter><clipPath id="ladder-clip"><rect x="42" y="28" width="236" height="244"/></clipPath></defs>
-      <image class="hud-texture" href="./assets/hud/hud_pitch_mark_side.png" x="38" y="30" width="12" height="240"/><image class="hud-texture" href="./assets/hud/hud_pitch_mark_side.png" x="38" y="30" width="12" height="240" transform="translate(320 0) scale(-1 1)"/>
-      <g class="rail-ticks"><path d="M38 105h-5 M282 105h5"/><path d="M38 110h-9 M282 110h9"/><path d="M38 115h-5 M282 115h5"/><path d="M38 120h-9 M282 120h9"/><path d="M38 125h-5 M282 125h5"/><path d="M38 130h-9 M282 130h9"/><path d="M38 135h-5 M282 135h5"/><path d="M38 140h-9 M282 140h9"/><path d="M38 145h-5 M282 145h5"/><path d="M38 150h-9 M282 150h9"/><path d="M38 155h-5 M282 155h5"/><path d="M38 160h-9 M282 160h9"/><path d="M38 165h-5 M282 165h5"/><path d="M38 170h-9 M282 170h9"/><path d="M38 175h-5 M282 175h5"/><path d="M38 180h-9 M282 180h9"/><path d="M38 185h-5 M282 185h5"/><path d="M38 190h-9 M282 190h9"/><path d="M38 195h-5 M282 195h5"/></g><g clip-path="url(#ladder-clip)"><g transform="translate(160 150)"><g id="attitude-roll"><g id="attitude-pitch"></g></g></g></g>
-      <image class="hud-texture" href="./assets/hud/whiskyMark.png" x="146" y="146" width="28" height="9"/>
-    </svg>
-    <div id="demo-target" aria-hidden="true"><svg viewBox="0 0 240 170"><ellipse cx="120" cy="150" rx="92" ry="12" fill="#000" opacity=".4"/><path d="M34 119Q120 146 206 119L200 140Q120 165 40 140Z" fill="#bd8844"/><path d="M31 116L47 106 62 115 80 106 100 116 120 105 140 117 161 104 179 115 196 106 209 119 193 130 175 122 157 132 138 122 117 133 96 122 77 131 56 122 40 128Z" fill="#73954b"/><path d="M32 96Q120 121 208 96L204 115Q120 139 36 115Z" fill="#593626" stroke="#c28a4f"/><path d="M34 91L203 91 180 113 153 102 118 119 88 101 63 111Z" fill="#edba49"/><path d="M31 88C33 2 207 2 209 88Q120 119 31 88" fill="#c99552" stroke="#edbf76"/><g fill="#f0d6a0"><ellipse cx="80" cy="51" rx="5" ry="2"/><ellipse cx="111" cy="34" rx="5" ry="2"/><ellipse cx="153" cy="48" rx="5" ry="2"/><ellipse cx="129" cy="68" rx="5" ry="2"/></g></svg></div>
-    <div id="target" class="target" aria-label="肉饼核心">
-      <span class="target-shell"></span><span class="lock-diamond"></span>
-      <span class="target-title">CORE</span>
-    </div>
+  <section id="mission" class="mission" hidden aria-label="加酱任务">
+    <video id="camera" muted autoplay playsinline></video><video id="local-video" muted playsinline></video>
+    <div id="demo-area" tabindex="0" aria-label="拖动桌面移动汉堡"><img id="demo-photo" src="./play/assets/lunch/demo-table.webp" draggable="false" alt=""></div><div class="vignette"></div>
+    <canvas id="model-debug" hidden></canvas><pre id="model-debug-info" hidden></pre>
     <canvas id="effects" aria-hidden="true"></canvas>
-    <div id="feedback" role="status" aria-live="polite"><strong></strong><span></span></div>
-    <div class="loadout" aria-label="Su-57 武器状态"><div class="selected-weapon">&gt;MSL <span id="ammo">08</span></div><div>PLSL <span>--</span></div><div>DMG <span>0%</span></div>
-      <svg class="aircraft" viewBox="0 0 130 110" aria-label="Su-57 原作图标与两枚导弹冷却状态">
-        <defs><path id="missile-shape" d="M12 34 9 43v39l-3 8v10h12V90l-3-8V43Z"/><clipPath id="slot-0-clip"><rect id="slot-0-fill" x="0" y="34" width="25" height="66"/></clipPath><clipPath id="slot-1-clip"><rect id="slot-1-fill" x="0" y="34" width="25" height="66"/></clipPath></defs>
-        <image class="hud-texture" href="./assets/hud/su57.png" x="23" y="5" width="84" height="100"/><g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round">
-          <g id="slot-0"><use href="#missile-shape" opacity=".25"/><use href="#missile-shape" clip-path="url(#slot-0-clip)"/></g><g id="slot-1" transform="translate(106)"><use href="#missile-shape" opacity=".25"/><use href="#missile-shape" clip-path="url(#slot-1-clip)"/></g>
-        </g>
-      </svg><small>Su-57</small><span id="reload-status" class="sr-only" role="status"></span>
-    </div>
-    <div class="mission-actions"><details id="settings"><summary>测试设置</summary><div class="settings-panel"><div class="setting-row"><span>Language</span><select class="language-select" aria-label="Language"><option value="auto">自动（浏览器语言）</option><option value="zh">中文</option><option value="ja">日本語</option><option value="en">English</option></select></div>
-      <p id="recognition-status" class="panel-label" role="status">演示模式 · 手动切换核心状态</p><div id="simulation-controls">
-      <div class="segmented" role="group" aria-label="模拟核心状态"><button id="exposed" aria-pressed="true">核心露出</button><button id="blocked" aria-pressed="false">被面包遮挡</button></div>
-      <div class="setting-row"><span>模拟目标跟踪</span><button id="tracking-toggle" class="quiet-button" aria-pressed="true">目标可见</button></div>
-      </div><div class="setting-row"><span id="orientation-status" role="status">姿态：静态 HUD</span><button id="orientation-toggle" class="quiet-button" aria-pressed="false">开启姿态感应</button></div>
-      <div class="setting-row"><span id="camera-status">● 演示背景</span><button id="camera-toggle" class="quiet-button">开启摄像头</button></div>
-      <div class="setting-row"><button id="change-video" class="quiet-button">选择／更换视频</button><button id="close-video" class="quiet-button" hidden>关闭视频</button></div>
-      <div class="setting-row"><button id="fullscreen" class="quiet-button">全屏</button><button id="mission-sound" class="quiet-button" aria-pressed="false">声音关闭 · 点此开启</button></div>
-      <p id="mission-audio-status" class="audio-note" role="status">声音已关闭，可点击开启。</p>
-      <details class="diagnostics"><summary>识别运行诊断</summary><label class="model-debug-switch"><span>显示汉堡模型</span><input id="model-debug-toggle" type="checkbox"></label><pre id="ar-diagnostics">等待运行数据</pre><button id="export-diagnostics" class="quiet-button">导出诊断</button><p>只保存最近的时间与状态记录，不含图像或视频。帧通知包含浏览器调度耗时，不等于摄像头硬件掉帧。</p><a class="quiet-button" href="./ar/pose.html?v=attitude-2">ATTITUDE LAB ↗</a> <a class="quiet-button" href="./ar/vision.html?v=vision-6">VISION LAB ↗</a></details>
-      <p class="settings-note">手机摄像头可启用姿态感应；跳过、拒绝或数据中断时为静态 HUD。录像使用静态 HUD。实验识别只针对桌上单个第四款汉堡，未验证手指或配件遮挡。中心半径 2 mm 的区域，模型估计露出至少 15% 才可命中；不确定或暂停时不能攻击。两枚导弹各冷却 3 秒；PLSL 暂未开放。</p>
-    </div></details><button id="reset" class="quiet-button">↻ 重置任务</button></div>
-    <div id="video-controls" hidden aria-label="本地视频播放控制"><span id="video-time">00:00 / 00:00</span><button id="video-play" class="quiet-button">暂停</button><button id="video-replay" class="quiet-button">重播</button></div>
-    <button id="fire" class="fire-button"><span>FIRE</span><small>发射导弹</small></button>
-    <p id="tracking-hint" role="status">演示模式</p>
-    <p class="orientation-note">横屏体验更接近座舱视野</p>
+    <div class="telemetry"><div>SCORE <b id="score">000000</b></div><div>TARGET <span>CORE +400</span></div></div>
+    <div class="mission-name">LUNCH BREAK<small>MISSION 01</small></div>
+    <div class="radio"><span>AWACS &nbsp;Long Caster</span><p>≪ <span id="radio-text" aria-live="polite"></span> ≫</p></div>
+    <svg class="hud" viewBox="0 0 320 240" aria-hidden="true">
+      <defs><clipPath id="ladder-clip"><rect x="42" y="21" width="236" height="198"/></clipPath><pattern id="ticks" width="10" height="24" patternUnits="userSpaceOnUse"><path d="M0 1H9 M4 13H9"/></pattern></defs>
+      <path d="M23 26v188 M297 26v188"/><g fill="url(#ticks)" stroke="none"><rect x="14" y="29" width="9" height="182"/><rect x="297" y="29" width="9" height="182"/></g>
+      <path d="m12 117 6 3-6 3 m296-6-6 3 6 3"/><g clip-path="url(#ladder-clip)"><g transform="translate(160 120)"><g id="attitude-roll"><g id="attitude-pitch"></g></g></g></g>
+      <path class="sight" d="M140 120h10l5 4 4-4h2l4 4 5-4h10"/>
+    </svg>
+    <div class="target" id="target" aria-label="肉饼核心"><svg viewBox="0 0 50 48"><path class="shell" d="M2 24 13 4H37L48 24 37 44H13Z"/><path class="diamond" d="m25 12 12 12-12 12-12-12z"/><circle cx="25" cy="24" r="1.5"/></svg><b>CORE</b></div>
+    <div id="feedback" role="status"></div>
+    <div id="tracking-hint"></div>
+    <button id="open-settings" class="utility" aria-label="任务设置">☰</button>
+    <div class="sauce-control"><div class="equipment"><small>KETCHUP</small><b><span id="ml">80</span> mL</b>
+      <svg viewBox="0 0 30 57" aria-hidden="true"><path d="M13 1h3l2 11h3v6h-1v3l8 7v24l-3 3H4l-3-3V28l8-7v-3H8v-6h3z"/><path d="M8 16h13 M26 31l-5-5 M5 49h19"/></svg></div>
+      <button id="squeeze" aria-label="长按喷射">
+        <svg viewBox="0 0 120 46" preserveAspectRatio="none" aria-hidden="true"><path d="M.5 .5H111.5L119.5 8.5V45.5H.5Z" vector-effect="non-scaling-stroke"/></svg>
+        SQUEEZE
+      </button></div>
+    <div id="video-controls" hidden><span id="video-time"></span><button id="video-play">播放</button><button id="video-replay">重播</button></div>
+    <div id="round-end" hidden><button id="again" class="hud-button">再来一份</button><button id="round-brief" class="hud-button">BRIEF</button></div>
   </section>
-<section id="orientation-prompt" class="permission-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="orientation-title">
-    <div class="permission-card"><small>FLIGHT HUD / ATTITUDE</small><h2 id="orientation-title">让 HUD 跟着手机倾斜</h2><p>摄像头已开启。开启姿态感应后，刻度会随手机左右倾斜、抬起和放低而变化。</p><button id="orientation-allow" class="blue-button">开启姿态感应</button><button id="orientation-skip" class="text-button">暂时跳过，使用静态 HUD</button></div>
-  </section>
-</main><script type="module" src="./app.js?v=198-shared1"></script>
-</body></html>
+  <dialog id="brief-options" aria-labelledby="options-title"><div class="dialog-head"><h2 id="options-title">更多选项</h2><button data-close="brief-options" aria-label="关闭">×</button></div>
+    <div class="setting-row"><button id="choose-video">选择本地视频</button><button class="sound-switch">开启声音</button></div><p>摄像头和所选视频仅在本机使用，不上传。视频静音播放。</p>
+  </dialog>
+  <dialog id="settings"><div class="dialog-head"><h2>任务设置</h2><button data-close="settings" aria-label="关闭">×</button></div>
+    <label class="setting-row">Language <select class="language-select" aria-label="Language"><option value="auto">AUTO</option><option value="zh">简中</option><option value="ja">日本語</option><option value="en">EN</option></select></label>
+    <div class="setting-row"><button class="sound-switch">开启声音</button><button id="fullscreen">全屏</button></div>
+    <div class="setting-row"><span id="orientation-status"></span><button id="orientation-toggle">开启姿态感应</button></div>
+    <div class="setting-row"><button id="camera-toggle">开启摄像头</button><button id="change-video">选择／更换视频</button><button id="close-video" hidden>关闭视频</button></div>
+    <div id="simulation-controls"><span>演示状态</span><div class="setting-row"><button id="exposed">核心露出</button><button id="blocked">被面包遮挡</button><button id="unknown">角度不确定</button></div></div>
+    <details class="diagnostics"><summary>识别运行诊断</summary><p id="recognition-status"></p><label><input id="model-debug-toggle" type="checkbox">显示汉堡模型</label><pre id="ar-diagnostics"></pre><button id="export-diagnostics">导出诊断</button><p><a href="./ar/pose.html">ATTITUDE LAB</a> · <a href="./ar/vision.html">VISION LAB</a></p></details>
+    <div class="setting-row"><button id="reset">重置任务</button><button id="leave">BRIEF</button></div>
+  </dialog>
+  <div id="orientation-prompt" class="permission-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="orientation-title"><div><h2 id="orientation-title">让 HUD 跟着手机倾斜</h2><p>摄像头已开启。开启姿态感应后，刻度会随手机左右倾斜、抬起和放低而变化。</p><button id="orientation-allow">开启姿态感应</button><button id="orientation-skip">暂时跳过，使用静态 HUD</button></div></div>
+  <input id="video-file" type="file" accept="video/*" hidden>
+</main><script type="module" src="./play/app.js?v=lock1"></script></body></html>
