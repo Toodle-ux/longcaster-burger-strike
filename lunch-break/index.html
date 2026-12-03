@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0a2033"><meta name="description" content="Long Caster Diner · Operation Lunch Break">
   <title>Operation Lunch Break · Long Caster Diner</title>
-  <link rel="icon" href="./assets/lunch/wolf-burger.webp"><link rel="stylesheet" href="./style.css?v=hud3">
+  <link rel="icon" href="./assets/lunch/wolf-burger.webp"><link rel="stylesheet" href="./style.css?v=debrief1">
 </head>
 <body>
 <main id="app">
@@ -51,6 +51,22 @@
     <div id="video-controls" hidden><span id="video-time"></span><button id="video-play">播放</button><button id="video-replay">重播</button></div>
     <div id="round-end" hidden><button id="again" class="hud-button">再来一份</button><button id="round-brief" class="hud-button">BRIEF</button></div>
   </section>
+  <section id="debrief" class="debrief" hidden aria-labelledby="debrief-title">
+    <header class="mast"><span class="brand">LONG CASTER DINER</span><span>MISSION 01</span></header>
+    <div class="brief-head"><h2 id="debrief-title" tabindex="-1">DEBRIEFING</h2><p>OPERATION / LUNCH BREAK</p></div>
+    <div class="result-map">
+      <span class="result-verdict">MISSION ACCOMPLISHED</span>
+      <svg viewBox="0 190 1170 660" role="img" aria-label="CORE">
+        <image href="./assets/lunch/briefing-tray.webp" width="1170" height="996"/>
+        <path class="impact-marker" d="M411 542v-21h21m22 0h21v21m0 21v21h-21m-22 0h-21v-21"/>
+      </svg>
+    </div>
+    <dl class="result-stats">
+      <div><dt>SCORE</dt><dd id="result-score"></dd></div>
+      <div><dt>KETCHUP USED</dt><dd><span id="result-used"></span> <small>mL</small></dd></div>
+    </dl>
+    <footer class="result-footer"><button id="restart" class="primary">RESTART</button></footer>
+  </section>
   <dialog id="brief-options" aria-labelledby="options-title"><div class="dialog-head"><h2 id="options-title">更多选项</h2><button data-close="brief-options" aria-label="关闭">×</button></div>
     <div class="setting-row"><button id="choose-video">选择本地视频</button><button class="sound-switch">开启声音</button></div><p>摄像头和所选视频仅在本机使用，不上传。视频静音播放。</p>
   </dialog>
@@ -65,4 +81,4 @@
   </dialog>
   <div id="orientation-prompt" class="permission-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="orientation-title"><div><h2 id="orientation-title">让 HUD 跟着手机倾斜</h2><p>摄像头已开启。开启姿态感应后，刻度会随手机左右倾斜、抬起和放低而变化。</p><button id="orientation-allow">开启姿态感应</button><button id="orientation-skip">暂时跳过，使用静态 HUD</button></div></div>
   <input id="video-file" type="file" accept="video/*" hidden>
-</main><script type="module" src="./app.js?v=lock1"></script></body></html>
+</main><script type="module" src="./app.js?v=debrief1"></script></body></html>

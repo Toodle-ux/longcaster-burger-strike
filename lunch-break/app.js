@@ -2,7 +2,7 @@ import {t,setupLanguages} from './i18n.mjs?v=lock1';
 import {setupRecognition,sourcePoint,RUNTIME_RELEASE,createModelDebug} from '../game-runtime.mjs';
 import {setupOrientation} from './orientation.mjs?v=lock1';
 import {setupLocalVideo} from './local-video.mjs?v=lock1';
-import {Mission,DROP_INTERVAL_MS} from './engine.mjs?v=splash4';
+import {Mission,CAPACITY_ML,DROP_INTERVAL_MS} from './engine.mjs?v=splash4';
 import {createEffects,TRAVEL_MS} from './effects.mjs?v=lock1';
 import {createAudio} from './audio.mjs?v=lunch1';
 
@@ -12,6 +12,7 @@ const game=new Mission(), audio=createAudio(), coreDisplay=new globalThis.Burger
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const debug=createModelDebug({canvas:$('model-debug'),info:$('model-debug-info'),toggle:$('model-debug-toggle'),t});
 let active=false,stream=null,cameraPending=false,generation=0,cameraError='';
+let debriefTimer;
 let recognition,orientation,frame=0,lastDiagnosticsPaint=-Infinity,viewport='',sourceVideo=null;
 let visiblePoint=null,lastLock=false,pulse=0,heldBy=null,flashTimer=0,radioUntil=0,radioKey='',flashKey='';
 let demoState='exposed',demoOffset={x:0,y:0},drag=null;
@@ -87,7 +88,8 @@ function hud(view,now){
 function renderAmounts(){
   showText($('ml'),String(game.ml));showText($('score'),String(game.score).padStart(6,'0'));
   fireButton.disabled=!game.ml||!!game.score;
-  $('round-end').hidden=!game.finished;
+  $('round-end').hidden=!game.finished || game.score>0;
+  $('open-settings').disabled=game.score>0;
 }
 function paint(now){
   frame=0;if(!active||document.hidden)return;
@@ -136,6 +138,9 @@ function dispense(){
     effects.impact(result);
     if(result==='served'){
       stopHold();flash('COMPLETE  +400');showRadio('出餐完成。',1000);audio.served();
+      showText($('result-score'),String(game.score).padStart(6,'0'));
+      showText($('result-used'),String(CAPACITY_ML-game.ml));
+      debriefTimer=setTimeout(()=>{closeMission();showScreen('debrief');},1100);
     }else if(result==='miss'){
       flash('MISSED');showRadio(spillLine,2800);
     }else if(flashKey==='MISSED')flash();
@@ -176,6 +181,7 @@ table.addEventListener('keydown',e=>{
   if(direction){e.preventDefault();demoOffset.x+=direction[0];demoOffset.y+=direction[1];positionDemo();}
 });
 function resetRound(){
+  clearTimeout(debriefTimer);
   cancelDrops();game.reset();effects.clear();flash();radioUntil=0;lastLock=false;
   demoOffset={x:0,y:0};demoState='exposed';positionDemo();syncDemoState();
   visiblePoint=null;viewport='';coreDisplay.reset();debug.clear();recognition?.reset();renderAmounts();
@@ -184,8 +190,9 @@ function syncDemoState(){for(const id of ['exposed','blocked','unknown'])$(id).s
 for(const id of ['exposed','blocked','unknown'])$(id).onclick=()=>{demoState=id;syncDemoState();radioUntil=0;$('settings').close();};
 function showScreen(id){
   if($('brief-options').open)$('brief-options').close();
-  for(const name of ['operation','brief','mission'])$(name).hidden=name!==id;
+  for(const name of ['operation','brief','mission','debrief'])$(name).hidden=name!==id;
   window.scrollTo(0,0);
+  if(id==='debrief'||id==='brief')$(id+'-title').focus({preventScroll:true});
 }
 function enter(){
   if(!orientation)orientation=setupOrientation({button:$('orientation-toggle'),status:$('orientation-status'),rollGroup:$('attitude-roll'),pitchGroup:$('attitude-pitch'),reduced,getSource:source,prompt:$('orientation-prompt'),allow:$('orientation-allow'),skip:$('orientation-skip')});
@@ -227,16 +234,18 @@ async function startCamera(){
     cameraMessage(messages[error.name]||'摄像头未能启动，请使用手机系统浏览器重试，或先体验演示。');
   }finally{if(token===generation){cameraPending=false;updateSource();}}
 }
-function leave(){
+function closeMission(){
+  clearTimeout(debriefTimer);
   active=false;cancelAnimationFrame(frame);frame=0;cancelDrops();effects.clear();debug.clear();
   $('settings').close();$('orientation-prompt').hidden=true;stopCamera();videoPlayer.clear();cameraMessage('');
-  orientation?.stop();recognition?.stop();showScreen('brief');$('brief-title').focus({preventScroll:true});
+  orientation?.stop();recognition?.stop();
 }
+function leave(){closeMission();showScreen('brief');}
 const videoPlayer=setupLocalVideo({
   video:$('local-video'),input:$('video-file'),controls:$('video-controls'),playButton:$('video-play'),replayButton:$('video-replay'),closeButton:$('close-video'),time:$('video-time'),
   beforeSelect:stopCamera,onSource:present=>{if(present)enter();else{if(active)resetRound();updateSource();}},onMessage:cameraMessage
 });
-$('brief-button').onclick=()=>{showScreen('brief');$('brief-title').focus({preventScroll:true});};
+$('brief-button').onclick=$('restart').onclick=()=>showScreen('brief');
 $('home').onclick=()=>{stopCamera();cameraMessage('');showScreen('operation');$('brief-button').focus({preventScroll:true});};
 $('start').onclick=startCamera;
 $('demo').onclick=()=>{stopCamera();cameraMessage('');enter();};
