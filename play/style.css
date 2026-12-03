@@ -96,3 +96,35 @@ dialog{width:420px;max-height:82dvh;overflow:auto}dialog::backdrop,.permission-o
   #video-controls{left:calc(max(5.5%,var(--safe-left)) + 52px);bottom:max(1%,var(--safe-bottom))}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+.debrief{
+  height:100%;max-width:1280px;margin:auto;display:grid;
+  grid-template-areas:"mast" "head" "map" "stats" "restart";
+  grid-template-rows:auto auto minmax(0,1fr) auto auto;
+  padding:0 max(6.1%,var(--safe-right)) max(3dvh,var(--safe-bottom)) max(6.1%,var(--safe-left));
+  background:linear-gradient(150deg,#102a40,#071520 78%);
+}
+.debrief .mast{grid-area:mast;margin-inline:0}
+.debrief .brief-head{grid-area:head;margin:0}
+.result-map{
+  grid-area:map;min-height:0;min-width:0;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);
+  border-block:1px solid #426479;
+  background:linear-gradient(#91c6dc0c 1px,transparent 1px),linear-gradient(90deg,#91c6dc0c 1px,transparent 1px),#0b2031;
+  background-size:24px 24px;
+}
+.result-map svg{width:100%;height:100%;display:block;overflow:hidden}
+.result-verdict{padding:8px 12px;border-bottom:1px solid #456275;background:#102b3d;color:#c5efd1;font:600 12px var(--mono);letter-spacing:.07em}
+.result-verdict::before{content:'✓';margin-right:8px}
+.impact-marker{fill:none;stroke:#ffc7b4;stroke-width:4}
+.result-stats{grid-area:stats;display:grid;grid-template-columns:1.12fr 1fr;align-items:end;margin:0;border:0;padding:clamp(12px,3.5dvh,32px) 0}
+.result-stats div{display:grid;justify-content:start;gap:4px;padding:0}
+.result-stats div+div{border-left:1px solid #426479;padding-left:clamp(12px,4vw,32px)}
+.result-stats dt{font:12px var(--mono);letter-spacing:.1em;color:var(--cyan)}
+.result-stats dd{font:500 clamp(30px,9vw,52px)/1 var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.result-stats div+div dd{font-size:clamp(26px,7vw,40px)}.result-stats small{font-size:.52em;color:var(--steel)}
+.result-footer{grid-area:restart}
+@media (orientation:landscape){
+  .debrief{grid-template-areas:"mast mast" "head head" "map stats" "map restart";grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:4%}
+  .result-stats{grid-template-columns:1fr;align-self:center;gap:clamp(7px,2dvh,20px);padding:0}
+  .result-stats div+div{border-left:0;border-top:1px solid #426479;padding:6px 0 0}
+  .result-stats dd{font-size:clamp(25px,8dvh,52px)}.result-stats div+div dd{font-size:clamp(21px,6dvh,36px)}
+}
